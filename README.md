@@ -20,6 +20,11 @@ typing each name by hand and printing the pages one at a time. With 200
 participants that is an afternoon gone, and a typo or a missed name is easy.
 cert-stamp does the copying and typing for you.
 
+## Keep it on your phone
+
+- **iPhone:** in Safari, tap Share (tap the three dots first if you can't see it), then Add to Home Screen.
+- **Android:** in Chrome, tap the three dots at the top right, then Add to Home screen, then Install.
+
 ## How to use it
 
 1. **Template:** export the certificate from Canva (or anything else) as a PDF,
@@ -90,6 +95,7 @@ build step. Try it with `samples/template.pdf` and `samples/names.csv`.
 | `js/stamp.js` | Draws each name on a copy of the template with pdf-lib |
 | `js/ui.js` | File inputs, the type-or-paste box, the remove and start-over buttons, live preview with pdf.js, the zip with JSZip |
 | `js/theme.js` | Light or dark, set before the page is drawn |
+| `manifest.webmanifest` | The name and icon used on a phone's home screen |
 | `img/` | The logo, and the fine wavy lines borrowed from printed certificates |
 | `fonts/` | Atkinson Hyperlegible Next, made by the Braille Institute for readers with low vision, under the SIL Open Font License (`fonts/OFL.txt`) |
 | `vendor/` | pdf-lib 1.17.1, fontkit 1.1.1, pdf.js 4.10.38, SheetJS 0.20.3, JSZip 3.10.1, kept in the repo so the page never depends on a CDN |

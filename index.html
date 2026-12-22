@@ -14,6 +14,7 @@
 <meta property="og:image" content="https://byafnan.github.io/cert-stamp/img/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/theme.js"></script>
@@ -119,15 +120,15 @@
 
     <p id="message" class="message" role="status" aria-live="polite"></p>
     <div class="done" id="done" tabindex="-1" hidden>
-      <p><strong>Done.</strong> A file called <strong>certificates.zip</strong> is in your
-         Downloads folder. Inside it are:</p>
+      <p><strong>Done.</strong> <span id="done-where">A file called <strong>certificates.zip</strong> is in your
+         Downloads folder. Inside it are:</span></p>
       <ul>
         <li><strong>ALL.pdf</strong>: every certificate in one file. Open it and print once.</li>
         <li>A folder called <strong>certificates</strong>: one PDF per person, named after them, to send.</li>
       </ul>
       <p class="links"><a id="download-all" class="button-link" download="ALL.pdf">Download only ALL.pdf (for printing)</a>
          <a id="download-zip" class="button-link" download="certificates.zip">Download certificates.zip again</a></p>
-      <p>To find it, open your Downloads folder (on a computer, press Ctrl+J). On a computer,
+      <p id="done-find">To find it, open your Downloads folder (on a computer, press Ctrl+J). On a computer,
          right-click certificates.zip, choose <em>Extract All</em>, then open ALL.pdf.
          On a phone, open it in the Files app. If nothing downloaded, use a link above.</p>
       <p class="again"><button type="button" class="button-link" id="start-over">Make another batch of certificates</button></p>
@@ -139,10 +140,36 @@
     <p class="preview-hint" id="preview-hint">Your certificate shows up here after step 1.</p>
     <div class="blank-cert" aria-hidden="true"><b>Their name goes here</b></div>
     <canvas id="canvas" tabindex="0" hidden
-            aria-label="Certificate preview. Click or drag, or use the arrow keys, to move the name."></canvas>
+            aria-label="Certificate preview. Press or drag, or use the arrow keys, to move the name."></canvas>
     <p id="place" class="visually-hidden" aria-live="polite"></p>
   </section>
 </main>
+
+<section class="phone" aria-labelledby="phone-title">
+  <div class="phone-inner">
+    <div>
+      <h2 id="phone-title">Keep cert-stamp on your phone</h2>
+      <p class="help">It gets its own icon and opens like an app. Nothing to download from a store.</p>
+      <button type="button" class="button-link" id="install" hidden>Add to home screen</button>
+    </div>
+    <div>
+      <h3>iPhone or iPad</h3>
+      <ol>
+        <li>Open this page in <strong>Safari</strong>.</li>
+        <li>Tap <strong>Share</strong> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V2.500M6.500 6 10 2.500 13.500 6M6.500 9H4.500v8.500h11V9h-2"/></svg>. If you can't see it, tap the three dots first.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Android</h3>
+      <ol>
+        <li>Open this page in <strong>Chrome</strong>.</li>
+        <li>Tap the <strong>three dots</strong> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4h.01M10 10h.01M10 16h.01" stroke-width="3"/></svg> at the top right.</li>
+        <li>Tap <strong>Add to Home screen</strong>, then <strong>Install</strong>.</li>
+      </ol>
+    </div>
+  </div>
+</section>
 
 <footer class="foot">
   <div class="foot-inner">

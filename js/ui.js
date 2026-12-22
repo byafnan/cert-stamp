@@ -94,8 +94,8 @@ async function renderPreview() {
     canvas.getContext('2d').drawImage(scratch, 0, 0);
     canvas.hidden = false;
     $('preview-hint').textContent = state.names.length
-      ? `Click on the certificate where the name should go. It shows the longest name, “${longest}”, so you can check it fits.`
-      : 'Click on the certificate where the name should go. This is a sample name.';
+      ? `Press on the certificate where the name should go. It shows the longest name, “${longest}”, so you can check it fits.`
+      : 'Press on the certificate where the name should go. This is a sample name.';
     if ($('message').classList.contains('error')) say('');
     if (state.bgScale !== scale) await renderBackground(scale);
   } catch (e) {
@@ -217,7 +217,7 @@ $('template').addEventListener('change', async (e) => {
     const { width, height } = await templateSize(bytes);
     Object.assign(state, { template: bytes, pageW: width, pageH: height, x: width / 2, y: height / 2, bgScale: 0 });
     $('template-status').textContent = e.target.files[0].name;
-    $('template-title').textContent = 'Certificate chosen. Click here to change it.';
+    $('template-title').textContent = 'Certificate chosen. Press here to change it.';
     $('template-status').parentElement.classList.add('done');
     $('remove-template').hidden = false;
     say('');
@@ -241,7 +241,7 @@ $('names').addEventListener('change', async (e) => {
     state.fileNames = readNames(readSheetRows(bytes, e.target.files[0].name));
     $('names-status').textContent = `${e.target.files[0].name}: ${count(state.fileNames.length, 'name')} found. Empty rows, rows hidden in Excel and cells with errors like #N/A are left out.`;
     $('names-status').parentElement.classList.toggle('done', state.fileNames.length > 0);
-    $('names-title').textContent = 'List chosen. Click here to change it.';
+    $('names-title').textContent = 'List chosen. Press here to change it.';
     useNames();
     if (!state.fileNames.length) say('No names found in that file. Check the names are in the first sheet, under a column called Nama or Name.', true, 'names');
     else say(wasTyped ? "Now using the names from the Excel file. The names you typed are kept under “I'll type or paste the names”." : '');
@@ -369,6 +369,31 @@ window.addEventListener('drop', (e) => {
   if ($('progress').hidden) [...e.dataTransfer.files].forEach(dropFile); // not while certificates are being made
 });
 
+// --- on a phone -----------------------------------------------------------
+
+const made = {}; // the finished files, by the id of their download link
+
+// Opened from an iPhone home screen there is no Downloads folder to save into, so the
+// buttons open the share sheet, which has Save to Files, Print and WhatsApp.
+const onIphoneHome = Boolean(navigator.standalone && navigator.canShare);
+if (onIphoneHome) {
+  $('done-where').textContent = 'Your certificates are ready. Tap a button below, then choose Save to Files, or send them. Inside certificates.zip are:';
+  $('done-find').textContent = 'In the Files app, tap certificates.zip once to open it.';
+  $('download-all').textContent = 'Save or print ALL.pdf';
+  $('download-zip').textContent = 'Save certificates.zip';
+  for (const id of ['download-zip', 'download-all']) $(id).addEventListener('click', (e) => {
+    const file = new File([made[id]], $(id).download, { type: made[id].type || 'application/zip' });
+    if (!navigator.canShare({ files: [file] })) return; // the plain link is the next best thing
+    e.preventDefault();
+    navigator.share({ files: [file] }).catch((err) => { if (err.name !== 'AbortError') say("That didn't open. Please tap the button again.", true); });
+  });
+}
+
+// Chrome offers a real install button; everyone else follows the steps on the page.
+let installPrompt;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; $('install').hidden = false; });
+$('install').addEventListener('click', () => { installPrompt.prompt(); $('install').hidden = true; });
+
 // --- generate ------------------------------------------------------------
 
 $('form').addEventListener('submit', async (e) => {
@@ -394,11 +419,13 @@ $('form').addEventListener('submit', async (e) => {
     zip.file('ALL.pdf', all);
     const blob = await zip.generateAsync({ type: 'blob' });
     // Keep both files on offer until the next run, for the "download again" links.
-    for (const [id, data, type] of [['download-zip', blob], ['download-all', all, 'application/pdf']]) {
+    made['download-zip'] = blob;
+    made['download-all'] = new Blob([all], { type: 'application/pdf' });
+    for (const id in made) {
       if ($(id).href) URL.revokeObjectURL($(id).href);
-      $(id).href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
+      $(id).href = URL.createObjectURL(made[id]);
     }
-    $('download-zip').click();
+    if (!onIphoneHome) $('download-zip').click();
     say(`${count(pages.length, 'certificate')} ready.`);
     $('done').hidden = false;
     $('done').scrollIntoView({ block: 'start', behavior: 'smooth' });
