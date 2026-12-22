@@ -36,6 +36,10 @@ export const cases = [
   { name: 'pastedRows: list numbers and bullets from a message are dropped', fn() {
     eq(readNames(pastedRows('1. Ali bin Abu\n2) Siti\n• Kavitha\n- Tan Wei Ming')), ['Ali bin Abu', 'Siti', 'Kavitha', 'Tan Wei Ming']);
   } },
+  { name: 'pastedRows: an IC number on the same line as a name is never kept', fn() {
+    eq(readNames(pastedRows('1,Ali bin Abu,800101-14-5001\n2. Siti binti Omar 900202-10-5002\nTan Wei Ming (950303145003)\n800101-14-5001')),
+      ['Ali bin Abu', 'Siti binti Omar', 'Tan Wei Ming']);
+  } },
   { name: 'readNames with no header skips a number column like Bil', fn() {
     eq(readNames([['1', 'Ali bin Abu', '900101-01-1234'], ['2', 'Siti', '910202-02-2345']]), ['Ali bin Abu', 'Siti']);
   } },

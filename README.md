@@ -29,7 +29,8 @@ cert-stamp does the copying and typing for you.
    No Excel file? Choose **I'll type or paste the names** and type one name per
    line, or paste cells copied from Excel, Google Sheets or a message. Pasted
    columns are read the same way as a file, so with a `Nama` header only that
-   column is used and IC numbers are left out. List numbers and bullets such as
+   column is used and IC numbers are left out, even when they are on the same
+   line as the name. List numbers and bullets such as
    `1.` or `•` at the start of a line are dropped. Only the choice you pick is
    used; switching keeps the other list for later.
 3. **Place the name:** click or drag on the preview where the name should sit
@@ -49,6 +50,9 @@ clear a step after asking you to confirm. When a batch is done, **Make another
 batch of certificates** clears everything (it asks first, so you can download
 the zip before it goes).
 
+The sun and moon switch at the top changes between light and dark. The page
+starts with whatever your device uses and remembers your choice.
+
 Two people with the same name both get a file (`Ali bin Abu.pdf`,
 `ALI BIN ABU (2).pdf`). Characters Windows does not allow in file names, like
 the `/` in `A/L`, are left out of the file name but kept on the certificate.
@@ -61,7 +65,8 @@ nothing, so no certificate goes out with a blank.
 ## Privacy
 
 Everything runs in your browser tab. The template and the names are never
-uploaded anywhere.
+uploaded anywhere. The page also carries a content security policy, so the
+browser itself blocks it from sending data to any other site.
 
 ## Run it on your own computer
 
@@ -80,6 +85,9 @@ build step. Try it with `samples/template.pdf` and `samples/names.csv`.
 | `js/sheet.js` | Reads the first sheet of an Excel or CSV file with SheetJS |
 | `js/stamp.js` | Draws each name on a copy of the template with pdf-lib |
 | `js/ui.js` | File inputs, the type-or-paste box, the remove and start-over buttons, live preview with pdf.js, the zip with JSZip |
+| `js/theme.js` | Light or dark, set before the page is drawn |
+| `img/` | The logo, and the fine wavy lines borrowed from printed certificates |
+| `fonts/` | Atkinson Hyperlegible Next, made by the Braille Institute for readers with low vision, under the SIL Open Font License (`fonts/OFL.txt`) |
 | `vendor/` | pdf-lib 1.17.1, fontkit 1.1.1, pdf.js 4.10.38, SheetJS 0.20.3, JSZip 3.10.1, kept in the repo so the page never depends on a CDN |
 
 ## Tests

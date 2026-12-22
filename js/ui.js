@@ -8,6 +8,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.mjs';
 
 const $ = (id) => document.getElementById(id);
 const SAMPLE_NAME = 'Nur Aisyah binti Abdullah';
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const state = {
   template: null, // Uint8Array
@@ -34,10 +35,12 @@ function options() {
   };
 }
 
-function say(text, isError = false) {
+// step: the id of a field; an error is shown in that field's step, everything else above Done.
+function say(text, isError = false, step = null) {
+  if (step) $(step).closest('.step').append($('message'));
+  else $('done').before($('message'));
   $('message').textContent = text;
   $('message').classList.toggle('error', isError);
-  // On a phone the note sits far below the step that caused it, so bring it into view.
   if (isError && text) $('message').scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
@@ -49,8 +52,12 @@ function refreshButton() {
   const ready = state.template && state.names.length > 0;
   $('generate').disabled = !ready;
   const missing = [!state.template && 'the certificate (step 1)', !state.names.length && 'the list of names (step 2)'].filter(Boolean);
-  $('generate-help').textContent = ready
-    ? `${state.names.length} certificates will be made.`
+  const again = !$('done').hidden;
+  $('generate').textContent = again ? 'Make them again' : 'Make the certificates';
+  $('generate-help').textContent = ready && again
+    ? 'Changed something? You can make them again.'
+    : ready
+    ? `${count(state.names.length, 'certificate')} will be made.`
     : `Still needed: ${missing.join(' and ')}.`;
 }
 
@@ -217,7 +224,7 @@ $('template').addEventListener('change', async (e) => {
     refreshButton();
     renderPreview();
   } catch (err) {
-    say(err.message, true);
+    say(err.message + (state.template ? ' The certificate you chose before is still used.' : ''), true, 'template');
   }
 });
 
@@ -225,22 +232,22 @@ $('names').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;
   const bytes = await readFile(e.target);
   if (!/\.(xlsx|xls|csv)$/i.test(e.target.files[0].name)) {
-    say(isPdf(bytes) ? NOT_SHEET : "That isn't an Excel file. Step 2 needs the list of names (.xlsx or .csv).", true);
+    say((isPdf(bytes) ? NOT_SHEET : "That isn't an Excel file. Step 2 needs the list of names (.xlsx or .csv).") + (state.names.length ? ' The names you gave before are still used.' : ''), true, 'names');
     return;
   }
   const wasTyped = $('source-typed').checked;
   $('source-file').checked = true; // a file dropped on the page while typing switches to the file
   try {
     state.fileNames = readNames(readSheetRows(bytes, e.target.files[0].name));
-    $('names-status').textContent = `${e.target.files[0].name}: ${state.fileNames.length} names found. Empty rows, rows hidden in Excel and cells with errors like #N/A are left out.`;
+    $('names-status').textContent = `${e.target.files[0].name}: ${count(state.fileNames.length, 'name')} found. Empty rows, rows hidden in Excel and cells with errors like #N/A are left out.`;
     $('names-status').parentElement.classList.toggle('done', state.fileNames.length > 0);
     $('names-title').textContent = 'List chosen. Click here to change it.';
     useNames();
-    if (!state.fileNames.length) say('No names found in that file. Check the names are in the first sheet, under a column called Nama or Name.', true);
+    if (!state.fileNames.length) say('No names found in that file. Check the names are in the first sheet, under a column called Nama or Name.', true, 'names');
     else say(wasTyped ? "Now using the names from the Excel file. The names you typed are kept under “I'll type or paste the names”." : '');
   } catch {
     useNames();
-    say("That file can't be opened. Open it in Excel, choose Save As, pick Excel Workbook (.xlsx), and choose the new file here.", true);
+    say("That file can't be opened. Open it in Excel, choose Save As, pick Excel Workbook (.xlsx), and choose the new file here.", true, 'names');
   }
 });
 
@@ -253,7 +260,7 @@ function useNames() {
   if (typed) {
     $('names-text').classList.toggle('done', state.names.length > 0);
     $('typed-status').textContent = state.names.length
-      ? `${state.names.length} ${state.names.length === 1 ? 'name' : 'names'} found.`
+      ? `${count(state.names.length, 'name')} found.`
       : 'Type a name and press Enter for the next one. Or copy the names from Excel, Google Sheets or a message and paste them here. Only the names are printed; other columns, like IC numbers, are not used.';
   }
   const peek = $('name-peek');
@@ -283,6 +290,7 @@ $('remove-template').addEventListener('click', () => {
   putBack('template-title', 'template-status');
   $('template-status').parentElement.classList.remove('done');
   $('remove-template').hidden = true;
+  $('done').hidden = true;
   $('canvas').hidden = true;
   $('preview-hint').textContent = 'Your certificate shows up here after step 1.';
   say('Certificate removed. Choose the certificate PDF again in step 1.');
@@ -302,6 +310,7 @@ $('remove-names').addEventListener('click', () => {
     putBack('names-title', 'names-status');
     $('names-status').parentElement.classList.remove('done');
   }
+  $('done').hidden = true;
   useNames();
   say('Names removed.');
   (typed ? $('names-text') : $('names')).focus();
@@ -319,7 +328,7 @@ $('font-file').addEventListener('change', async (e) => {
     checkFontFile(bytes);
   } catch (err) {
     e.target.value = ''; // keep the font that was there before
-    say(err.message, true);
+    say(err.message, true, 'font-file');
     return;
   }
   state.fontBytes = bytes;
@@ -390,7 +399,7 @@ $('form').addEventListener('submit', async (e) => {
       $(id).href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
     }
     $('download-zip').click();
-    say(`${pages.length} certificates are ready.`);
+    say(`${count(pages.length, 'certificate')} ready.`);
     $('done').hidden = false;
     $('done').scrollIntoView({ block: 'start', behavior: 'smooth' });
     $('done').focus({ preventScroll: true });

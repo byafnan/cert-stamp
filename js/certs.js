@@ -35,7 +35,9 @@ export function readNames(rows) {
 // Typed or pasted text to rows: one per line, cells split at tabs, the way Excel and Google
 // Sheets copy cells, so readNames can find a Nama column in a pasted block. A copied cell
 // holding a line break ("Muhammad Hafiz<Alt+Enter>bin Rahman") comes in quotes; keep it whole.
-// A list number or bullet from a message ("1. Ali", "• Ali") is dropped.
+// A list number or bullet from a message ("1. Ali", "• Ali") is dropped, and so is an IC number
+// next to a name ("1,Ali bin Abu,800101-14-5001"), so it can never be printed on a certificate.
+const IC_NUMBER = /[\s,;(]*\b\d{6}-?\d{2}-?\d{4}\b[\s,;)]*/g;
 export function pastedRows(text) {
   const rows = [[]];
   let cell = '';
@@ -50,7 +52,7 @@ export function pastedRows(text) {
     else if (ch !== '\r') cell += ch;
   }
   rows.at(-1).push(cell);
-  return rows.map(([first, ...rest]) => [first.replace(/^\s*(\d+[.)]|[•*-])\s+/, ''), ...rest]);
+  return rows.map(([first, ...rest]) => [first.replace(/^\s*((\d+[.)]|[•*-])\s+|\d+,\s*)/, ''), ...rest].map((c) => c.replace(IC_NUMBER, ' ')));
 }
 
 // CSV bytes to text. Excel saves "CSV UTF-8" (with a byte-order mark) or plain "CSV"
