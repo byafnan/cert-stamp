@@ -9,6 +9,10 @@ template, and get one PDF per person.
 
 ![cert-stamp with a sample certificate in the preview](docs/screenshot.jpg)
 
+**Watch it work** (34 seconds, with sound):
+
+[![Play the cert-stamp video](docs/promo.jpg)](https://byafnan.github.io/cert-stamp/docs/promo.mp4)
+
 ## Why
 
 Event certificates are often made by copying a Canva page once per person,
